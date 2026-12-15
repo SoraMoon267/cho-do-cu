@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayCloud — Thuê PC gaming trên đám mây</title>
+  <meta name="description" content="Chọn cấu hình PC gaming mạnh, thuê theo giờ và chơi game trên thiết bị của bạn với PlayCloud." />
+  <link rel="stylesheet" href="css/style.css?v=20261201-mobile-polish2" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="status-dot"></span> GAMING PC TRÊN ĐÁM MÂY</span>
+          <h1>PC chiến game cực mạnh.<br /><span>Không cần nâng cấp máy.</span></h1>
+          <p>Khám phá cấu hình gaming, xem giá tham khảo theo giờ và tìm máy phù hợp với game cậu muốn chơi.</p>
+          <a href="#cloud-pcs" class="btn-primary hero-cta">Khám phá cấu hình <span>↓</span></a>
+          <div class="hero-proof"><span>⚡ Giá tham khảo theo giờ</span><span>🧩 Gợi ý theo game</span><span>🎮 Mô phỏng quy trình thuê</span></div>
+        </div>
+        <div class="hero-visual" role="img" aria-label="Minh họa cấu hình PC gaming RTX trên nền tảng PlayCloud">
+          <div class="hero-grid-glow"></div>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-chip">
+            <span class="hero-chip-kicker"><i></i> GPU CLOUD · PLAYCLOUD</span>
+            <strong>RTX <b>4090</b></strong>
+            <small>HIỆU NĂNG CỰC ĐỈNH</small>
+            <div class="hero-chip-specs"><span>64 GB <em>RAM</em></span><span>2 TB <em>NVMe</em></span></div>
+          </div>
+          <div class="hero-float float-top"><span class="float-icon">✦</span><span><b>Cloud gaming</b><small>Chọn cấu hình của bạn</small></span></div>
+          <div class="hero-float float-bottom"><span class="float-icon">↗</span><span><b>Từ 7.000đ / giờ</b><small>Linh hoạt theo thời lượng</small></span></div>
+          <span class="hero-spark spark-one"></span><span class="hero-spark spark-two"></span>
+        </div>
+      </section>
+
+      <div class="demo-notice" role="note">
+        <span aria-hidden="true">ⓘ</span>
+        <p><strong>PlayCloud đang ở bản demo.</strong> Danh sách máy, tốc độ mạng và phòng chơi chưa kết nối máy cloud hoặc luồng game thật.</p>
+      </div>
+
+      <details class="network-test">
+        <summary>
+          <span><strong>Kiểm tra mạng</strong><small>Miễn phí · không cần đăng nhập</small></span>
+          <span class="network-test-toggle"><span class="network-test-toggle-open">Mở</span><span class="network-test-toggle-close">Thu gọn</span><span class="network-test-chevron" aria-hidden="true">⌄</span></span>
+        </summary>
+        <div class="network-test-content" aria-labelledby="networkTestTitle">
+          <div>
+            <h2 id="networkTestTitle">Đo kết nối mạng</h2>
+            <p>Kiểm tra ping và tốc độ tải tới máy chủ demo PlayCloud.</p>
+            <p class="network-test-note">Tham khảo: ping dưới 50 ms, tải từ 25 Mbps. Chưa đo tới máy stream thật.</p>
+          </div>
+          <div class="network-test-action">
+            <button type="button" class="btn-primary" id="runNetworkTest">Đo mạng</button>
+            <p id="networkTestStatus" class="network-test-status" aria-live="polite">Kết quả sẽ hiện ở đây sau khi đo.</p>
+          </div>
+          <div class="network-test-results" id="networkTestResults" aria-live="polite" hidden></div>
+        </div>
+      </details>
+
+      <section class="catalog-status" aria-labelledby="catalogStatusTitle">
+        <div><span class="status-dot"></span><div><h2 id="catalogStatusTitle">Tình trạng cấu hình</h2><p>Dữ liệu trong danh mục, chưa phải trạng thái máy cloud theo thời gian thực.</p></div></div>
+        <div class="catalog-status-counts" id="catalogStatusCounts" aria-live="polite"></div>
+      </section>
+
+      <section id="cloud-pcs" class="cloud-catalog">
+          <aside class="catalog-sidebar" aria-label="Danh mục và bộ lọc cấu hình">
+            <h3>Danh mục</h3>
+            <ul class="cat-list" id="catList"></ul>
+            <div class="catalog-sidebar-filters">
+              <h3>Bộ lọc</h3>
+              <div class="filter-group">
+                <label for="filterCondition">Trạng thái máy</label>
+                <select id="filterCondition">
+                  <option value="all">Tất cả</option>
+                  <option value="ready">Sẵn sàng</option>
+                  <option value="maintenance">Đang bảo trì</option>
+                  <option value="soon">Sắp mở</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filterMaxPrice">Giá tối đa mỗi giờ (đ)</label>
+                <input type="number" id="filterMaxPrice" min="0" step="1000" placeholder="Ví dụ: 15000" />
+              </div>
+            </div>
+          </aside>
+          <div class="catalog-results">
+            <div class="toolbar catalog-toolbar">
+              <div>
+                <span class="eyebrow section-eyebrow">BẮT ĐẦU TẠI ĐÂY</span>
+                <h2>Chọn PC phù hợp</h2>
+                <span class="result-count" id="resultCount"></span>
+              </div>
+              <div class="catalog-tools">
+              <label class="game-picker-label" for="gamePicker">Tìm máy theo game</label>
+              <select id="gamePicker" class="btn-outline">
+                <option value="">Chọn game</option>
+              </select>
+              <select id="sortSelect" class="btn-outline" style="padding:9px 14px">
+                <option value="newest">Mới nhất</option>
+                <option value="price-asc">Giá: Thấp → Cao</option>
+                <option value="price-desc">Giá: Cao → Thấp</option>
+              </select>
+            </div>
+            </div>
+            <p id="gameMatchNote" class="game-match-note" aria-live="polite"></p>
+            <div class="compare-dock" id="compareDock" hidden>
+              <span id="compareSummary">Đã chọn 0/3 cấu hình</span>
+              <button type="button" class="btn-outline" id="clearCompare">Bỏ chọn</button>
+              <button type="button" class="btn-primary" id="openCompare" disabled>So sánh cấu hình</button>
+            </div>
+            <div class="grid" id="grid"></div>
+          </div>
+      </section>
+
+      <section class="how-to-rent" id="how-to-rent" aria-labelledby="howToRentTitle">
+        <div class="section-heading">
+          <span class="eyebrow section-eyebrow">BẮT ĐẦU NHANH</span>
+          <h2 id="howToRentTitle">Cách thuê máy</h2>
+          <p>Quy trình hiện tại có bước xác nhận chuyển khoản thủ công.</p>
+        </div>
+        <ol class="rental-steps">
+          <li><span>01</span><h3>Chọn cấu hình</h3><p>Xem game, phần cứng và giá theo giờ; đăng nhập tài khoản người thuê để chọn máy.</p></li>
+          <li><span>02</span><h3>Chuyển khoản</h3><p>Thanh toán theo QR với đúng số tiền và nội dung của đơn, rồi báo đã chuyển trong trang thuê.</p></li>
+          <li><span>03</span><h3>Chờ xác nhận</h3><p>Admin hoặc nhân viên đối soát thủ công. Thời gian thuê bắt đầu sau khi đơn được xác nhận.</p></li>
+        </ol>
+        <p class="rental-demo-note">Phòng chơi trên website hiện là mô phỏng. Máy ảo và stream game thật chưa được kết nối.</p>
+      </section>
+
+      <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+        <div class="section-heading">
+          <span class="eyebrow section-eyebrow">GIẢI ĐÁP</span>
+          <h2 id="faqTitle">Câu hỏi thường gặp</h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>Thời gian thuê bắt đầu khi nào?</summary><p>Thời gian chỉ bắt đầu sau khi Admin hoặc nhân viên xác nhận đơn chuyển khoản.</p></details>
+          <details><summary>Tôi cần làm gì nếu đã chuyển khoản nhưng đơn chưa được xác nhận?</summary><p>Kiểm tra số tiền và nội dung chuyển khoản của đơn. Nếu vẫn cần trợ giúp, gửi ticket trong Dashboard sau khi đăng nhập.</p></details>
+          <details><summary>Tôi có thể chơi ngay trên máy cloud không?</summary><p>Chưa. Phiên chơi hiện là giao diện mô phỏng; PlayCloud chưa kết nối máy ảo hoặc streaming game thật.</p></details>
+          <details><summary>Tốc độ mạng được đo tới đâu?</summary><p>Công cụ hiện đo tới máy chủ demo PlayCloud, không đo tới máy stream game thật. Kết quả chỉ mang tính tham khảo.</p></details>
+        </div>
+      </section>
+
+      <section class="support-callout" aria-labelledby="supportTitle">
+        <div><span class="eyebrow section-eyebrow">CẦN TRỢ GIÚP?</span><h2 id="supportTitle">Tụi mình có thể giúp cậu chọn máy</h2><p>Hỏi trợ lý về cấu hình, giá thuê hoặc cách thanh toán. Người thuê cũng có thể gửi ticket trong Dashboard.</p></div>
+        <div class="support-actions"><button type="button" class="btn-primary" id="openAssistant">Hỏi trợ lý PlayCloud</button><a class="btn-outline" href="auth.html?mode=login">Đăng nhập để gửi ticket</a></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <dialog class="compare-dialog" id="compareDialog" aria-labelledby="compareTitle">
+    <div class="compare-dialog-head"><div><span class="eyebrow section-eyebrow">ĐỐI CHIẾU CẤU HÌNH</span><h2 id="compareTitle">So sánh máy</h2></div><button type="button" class="compare-close" id="closeCompare" aria-label="Đóng bảng so sánh">×</button></div>
+    <div class="compare-table-wrap" id="compareTable"></div>
+  </dialog>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261126-home-nav"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/network-test.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng cấu hình cloud — PlayCloud</title>
+  <link rel="stylesheet" href="css/style.css?v=20261201-mobile-polish2" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container">
+      <form class="form-card" id="sellForm" novalidate>
+        <h1>Đăng cấu hình cho thuê</h1>
+        <p class="sub">Thêm cấu hình PC cloud gaming vào catalog thử nghiệm. Biểu mẫu này chưa tạo máy chủ stream thật.</p>
+
+        <div class="field" data-field="title">
+          <label>Tên cấu hình <span class="req">*</span></label>
+          <input type="text" name="title" placeholder="VD: Cloud Pro · RTX 4070" maxlength="120" />
+          <div class="error">Vui lòng nhập tên cấu hình (ít nhất 5 ký tự).</div>
+        </div>
+
+        <div class="row2">
+          <div class="field" data-field="price">
+            <label>Giá thuê mỗi giờ (đ) <span class="req">*</span></label>
+            <input type="number" name="price" min="1000" step="1000" placeholder="VD: 12000" />
+            <div class="error">Vui lòng nhập giá thuê hợp lệ (từ 1.000 đ/giờ).</div>
+          </div>
+          <div class="field" data-field="category">
+            <label>Gói cấu hình <span class="req">*</span></label>
+            <select name="category">
+              <option value="">-- Chọn danh mục --</option>
+            </select>
+            <div class="error">Vui lòng chọn danh mục.</div>
+          </div>
+        </div>
+
+        <h2 class="form-section-title">Thông số phần cứng</h2>
+        <div class="row2">
+          <div class="field" data-field="cpu">
+            <label>CPU <span class="req">*</span></label>
+            <input type="text" name="cpu" placeholder="VD: AMD Ryzen 7 7800X3D" />
+            <div class="error">Vui lòng nhập CPU.</div>
+          </div>
+          <div class="field" data-field="gpu">
+            <label>GPU <span class="req">*</span></label>
+            <input type="text" name="gpu" placeholder="VD: NVIDIA GeForce RTX 4070" />
+            <div class="error">Vui lòng nhập GPU.</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field" data-field="ram">
+            <label>RAM <span class="req">*</span></label>
+            <input type="text" name="ram" placeholder="VD: 32 GB DDR5" />
+            <div class="error">Vui lòng nhập dung lượng RAM.</div>
+          </div>
+          <div class="field" data-field="storage">
+            <label>Ổ cứng SSD <span class="req">*</span></label>
+            <input type="text" name="storage" placeholder="VD: 1 TB NVMe SSD" />
+            <div class="error">Vui lòng nhập dung lượng SSD.</div>
+          </div>
+        </div>
+        <div class="field" data-field="games">
+          <label>Game cài sẵn <span class="req">*</span></label>
+          <input type="text" name="games" placeholder="VD: Valorant, CS2, Elden Ring" />
+          <div class="hint">Nhập tên game, phân tách bằng dấu phẩy.</div>
+          <div class="error">Vui lòng nhập ít nhất một game.</div>
+        </div>
+
+        <div class="row2">
+          <div class="field" data-field="condition">
+            <label>Trạng thái máy <span class="req">*</span></label>
+            <select name="condition">
+              <option value="">-- Chọn tình trạng --</option>
+            </select>
+            <div class="error">Vui lòng chọn tình trạng.</div>
+          </div>
+          <div class="field" data-field="location">
+            <label>Khu vực máy chủ / ping <span class="req">*</span></label>
+            <input type="text" name="location" placeholder="VD: Singapore · 25 ms" />
+            <div class="error">Vui lòng nhập khu vực máy chủ.</div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field" data-field="seller">
+            <label>Đơn vị cung cấp <span class="req">*</span></label>
+            <input type="text" name="seller" placeholder="VD: PlayCloud" />
+            <div class="error">Vui lòng nhập đơn vị cung cấp.</div>
+          </div>
+          <div class="field" data-field="phone">
+            <label>Số điện thoại <span class="req">*</span></label>
+            <input type="tel" name="phone" placeholder="VD: 0912345678" />
+            <div class="error">Vui lòng nhập số điện thoại hợp lệ (9-11 số).</div>
+          </div>
+        </div>
+
+        <div class="field" data-field="image">
+          <label>Ảnh sản phẩm</label>
+          <input type="file" name="image" accept="image/*" id="imageInput" />
+          <div class="hint">Không bắt buộc. Nếu không chọn, hệ thống sẽ dùng ảnh mặc định.</div>
+          <div class="img-preview" id="imgPreview"><img alt="Xem trước" /></div>
+        </div>
+
+        <div class="field" data-field="description">
+          <label>Cấu hình phần cứng <span class="req">*</span></label>
+          <textarea name="description" placeholder="VD: RTX 4070 · Ryzen 7 · RAM 32 GB · SSD 1 TB. Phù hợp chơi game 1440p..."></textarea>
+          <div class="error">Vui lòng nhập cấu hình (ít nhất 10 ký tự).</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Thêm cấu hình</button>
+          <a href="index.html" class="btn-outline">Huỷ</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261126-home-nav"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/sell.js"></script>
+</body>
+</html>

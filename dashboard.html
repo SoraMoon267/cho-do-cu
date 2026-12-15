@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Gamer — PlayCloud</title>
+  <meta name="description" content="Quản lý đơn thuê PC cloud gaming, thanh toán và lịch sử PlayCloud." />
+  <link rel="stylesheet" href="css/style.css?v=20261201-mobile-polish2" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container renter-dashboard" id="dashboardRoot">
+      <section class="dashboard-welcome">
+        <div>
+          <span class="eyebrow">RENTER / GAMER</span>
+          <h1>Chào, <span id="renterName">Gamer</span> 👋</h1>
+          <p>Quản lý phiên cloud gaming và tài khoản PlayCloud của bạn.</p>
+        </div>
+        <span class="demo-pill">Thanh toán chuyển khoản · chờ Admin xác nhận</span>
+      </section>
+
+      <section class="renter-overview">
+        <article class="overview-card">
+          <span>Trạng thái tài khoản</span>
+          <strong>Đã duyệt</strong>
+          <small>Phiên thuê bắt đầu sau khi Admin xác nhận chuyển khoản.</small>
+        </article>
+        <article class="overview-card">
+          <span>Cloud Drive</span>
+          <strong id="driveCapacity">Chưa cấp phát</strong>
+          <button type="button" class="btn-outline" id="openDriveExpand">＋ Mở rộng dung lượng</button>
+        </article>
+      </section>
+
+      <section class="dashboard-panel" id="rentPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">BƯỚC 1 · CHỌN MÁY</span><h2>Tạo đơn thuê</h2></div>
+          <span class="panel-note">Chọn cấu hình, node và thời lượng</span>
+        </div>
+        <form id="rentForm" class="rent-form">
+          <div class="field">
+            <label for="rentConfig">Cấu hình máy</label>
+            <select id="rentConfig" name="config" required></select>
+          </div>
+          <div class="field">
+            <label for="rentNode">Khu vực máy chủ (node)</label>
+            <select id="rentNode" name="node">
+              <option value="singapore" data-ping="25">Singapore · đề xuất cho Việt Nam · ~25 ms*</option>
+              <option value="hongkong" data-ping="32">Hong Kong · ~32 ms*</option>
+              <option value="tokyo" data-ping="48">Tokyo · ~48 ms*</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rentPeriod">Gói thuê</label>
+            <select id="rentPeriod" name="period">
+              <option value="minute">Treo nhanh · theo phút</option>
+              <option value="hour">Theo giờ</option>
+              <option value="month">Gói tháng</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rentDuration">Thời lượng</label>
+            <select id="rentDuration" name="duration"></select>
+          </div>
+          <div class="rent-quote" id="rentQuote" aria-live="polite"></div>
+          <button type="submit" class="btn-primary rent-submit" id="spinUpButton">Tạo đơn thuê & thanh toán</button>
+        </form>
+        <p class="panel-footnote">Phiên thuê chỉ được kích hoạt sau khi Admin đối soát và xác nhận chuyển khoản.</p>
+        <div id="rentalPaymentRoot" class="rental-payment-root"></div>
+        <div id="rentalOrdersRoot" class="rental-orders-root"></div>
+      </section>
+
+      <section class="dashboard-panel active-instance-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">BƯỚC 2 · PHIÊN THUÊ</span><h2>Máy của bạn</h2></div>
+          <span class="instance-status" id="instanceStatus">Chưa có phiên</span>
+        </div>
+        <div id="instanceRoot"></div>
+        <div id="instanceExpiryNotice" class="instance-expiry-notice" role="status" aria-live="assertive" hidden></div>
+      </section>
+
+      <details class="dashboard-more">
+        <summary>
+          <span><strong>Khảo sát cấu hình, tiện ích & hỗ trợ</strong><small>Gửi ý kiến về cấu hình mạnh · trợ lý game · Cloud Drive · lịch sử · hỗ trợ</small></span>
+          <span class="dashboard-more-toggle">Mở mục <span aria-hidden="true">＋</span></span>
+        </summary>
+        <div class="dashboard-more-content">
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">TRỢ LÝ GAME</span><h2>Gợi ý cấu hình chơi game</h2></div>
+            <span class="demo-pill">Bản thử nghiệm</span>
+          </div>
+          <form id="gameAdviceForm" class="inline-form">
+            <label class="sr-only" for="gameTitle">Tên game muốn chơi</label>
+            <input id="gameTitle" name="game" type="text" maxlength="80" placeholder="Bạn muốn chơi game gì? VD: Cyberpunk 2077" required />
+            <button class="btn-primary" type="submit">Gợi ý cấu hình</button>
+          </form>
+          <div class="ai-network-summary" id="networkSummary"></div>
+          <div class="ai-advice" id="gameAdvice" aria-live="polite">Nhập tên game để nhận gợi ý GPU, độ phân giải, bitrate và chi phí dự kiến.</div>
+        </section>
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">GÓP Ý / KHẢO SÁT</span><h2>Đề xuất cấu hình máy mạnh</h2></div>
+          <span class="panel-note">Ý kiến được gửi tới Admin và nhân viên.</span>
+        </div>
+        <p class="panel-note">Cho PlayCloud biết bạn muốn thuê cấu hình nào trong tương lai. Đây là khảo sát nhu cầu, chưa phải cam kết mở bán.</p>
+        <form id="hardwareSurveyForm" class="staff-create-form">
+          <div class="row2">
+            <div class="field"><label for="surveyGames">Game bạn muốn chơi</label><input id="surveyGames" maxlength="120" placeholder="VD: Black Myth: Wukong, GTA VI" required /></div>
+            <div class="field"><label for="surveyGpu">GPU mong muốn</label><select id="surveyGpu"><option value="Không cố định">Chưa cố định</option><option>RTX 4070 / 4070 SUPER</option><option>RTX 4080 / 4080 SUPER</option><option>RTX 4090</option><option>RTX 5080</option><option>RTX 5090</option><option>GPU AMD mạnh tương đương</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="surveyRam">RAM mong muốn</label><select id="surveyRam"><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>Không cố định</option></select></div>
+            <div class="field"><label for="surveyResolution">Độ phân giải / FPS mục tiêu</label><input id="surveyResolution" maxlength="80" placeholder="VD: 1440p, 120 FPS" /></div>
+          </div>
+          <div class="field"><label for="surveyBudget">Ngân sách thuê dự kiến mỗi giờ</label><select id="surveyBudget"><option>Dưới 20.000đ</option><option>20.000–40.000đ</option><option>40.000–70.000đ</option><option>Trên 70.000đ</option><option>Chưa xác định</option></select></div>
+          <div class="field"><label for="surveyComment">Ý kiến hoặc gợi ý thêm</label><textarea id="surveyComment" maxlength="500" placeholder="Bạn muốn cấu hình/tiện ích nào? Có thể để trống."></textarea></div>
+          <button class="btn-primary" type="submit">Gửi khảo sát tới đội ngũ</button>
+        </form>
+      </section>
+
+      <div class="dashboard-columns">
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">04 / CLOUD DRIVE</span><h2>Ổ đĩa cá nhân</h2></div>
+          </div>
+          <p class="panel-note">Cloud Drive chưa được cấp phát. Yêu cầu bên dưới chỉ lưu minh hoạ trên trình duyệt; chưa tạo ổ đĩa hoặc thu phí.</p>
+          <form id="driveForm" class="inline-form">
+            <label class="sr-only" for="driveAddGb">Dung lượng cần thêm</label>
+            <select id="driveAddGb" name="gb">
+              <option value="50">Yêu cầu thêm 50 GB</option>
+              <option value="100">Yêu cầu thêm 100 GB</option>
+              <option value="500">Yêu cầu thêm 500 GB</option>
+            </select>
+            <button class="btn-outline" type="submit">Gửi yêu cầu</button>
+          </form>
+          <ul class="request-list" id="driveRequests"></ul>
+        </section>
+
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">05 / GAME LIBRARY</span><h2>Yêu cầu cài game</h2></div>
+          </div>
+          <p class="panel-note">Yêu cầu cài game hiện chỉ lưu cục bộ để minh hoạ, chưa được chuyển đến máy chủ.</p>
+          <form id="installForm" class="inline-form">
+            <label class="sr-only" for="installGame">Tên game muốn cài</label>
+            <input id="installGame" name="game" type="text" maxlength="80" placeholder="VD: Baldur's Gate 3" required />
+            <button class="btn-outline" type="submit">Gửi yêu cầu</button>
+          </form>
+          <ul class="request-list" id="installRequests"></ul>
+        </section>
+      </div>
+
+      <div class="dashboard-columns">
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">06 / BILLING</span><h2>Lịch sử giao dịch</h2></div>
+          </div>
+          <div class="table-scroll">
+            <table class="history-table">
+              <thead><tr><th>Thời gian</th><th>Loại</th><th>Chi tiết</th><th>Số tiền</th></tr></thead>
+              <tbody id="transactionHistory"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">07 / SUPPORT</span><h2>Hỗ trợ kỹ thuật</h2></div>
+          </div>
+          <p class="panel-note">Ticket được lưu trên máy chủ và gửi tới đội ngũ Staff để tiếp nhận, xử lý.</p>
+          <form id="supportForm">
+            <div class="field">
+              <label for="supportIssue">Nội dung yêu cầu</label>
+              <select id="supportIssue" name="issue">
+                <option value="lag">Bị giật lag / độ trễ cao</option>
+                <option value="disconnect">Mất kết nối phiên chơi</option>
+                <option value="game">Không mở được game</option>
+                <option value="payment">Giao dịch / thanh toán</option>
+                <option value="other">Vấn đề khác</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="supportDetails">Mô tả</label>
+              <textarea id="supportDetails" name="details" maxlength="500" placeholder="Cho biết game, node và thời điểm gặp sự cố..." required></textarea>
+            </div>
+            <button class="btn-outline" type="submit">Gửi ticket hỗ trợ</button>
+          </form>
+          <ul class="request-list" id="supportRequests"></ul>
+        </section>
+      </div>
+        </div>
+      </details>
+
+      <p class="dashboard-disclaimer">Ticket hỗ trợ và đơn thuê lưu trên máy chủ PlayCloud. Cloud Drive, yêu cầu cài game và game streaming chưa được triển khai thành dịch vụ thực.</p>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261126-home-nav"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

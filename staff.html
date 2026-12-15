@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Console — PlayCloud</title>
+  <meta name="description" content="Khu vực vận hành PlayCloud dành cho nhân viên hỗ trợ." />
+  <link rel="stylesheet" href="css/style.css?v=20261201-mobile-polish2" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container admin-dashboard" id="staffRoot">
+      <section class="dashboard-welcome">
+        <div>
+          <span class="eyebrow">SUPPORT & OPERATIONS</span>
+          <h1>Staff Console <span>PlayCloud</span></h1>
+          <p>Tiếp nhận ticket và đối soát đơn thuê.</p>
+        </div>
+        <span class="demo-pill">Quyền Staff · không có quyền tài chính Admin</span>
+      </section>
+
+      <aside class="admin-security-warning">
+        <strong>Tài khoản người thuê được kích hoạt ngay sau khi đăng ký. Staff chỉ xác nhận đơn chuyển khoản sau khi đối soát.</strong>
+        <span>Không thể tạo tài khoản nhân viên, đổi bảng giá, hoàn tiền, quản lý hạ tầng hoặc khóa vĩnh viễn người dùng. Chưa có kết nối tới máy chủ game để reset máy/phiên thật.</span>
+      </aside>
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">01 / CUSTOMER SUPPORT</span><h2>Ticket cần xử lý</h2></div>
+          <button class="btn-outline" type="button" id="refreshStaff">Làm mới</button>
+        </div>
+        <p class="panel-note">Nhấn “Nhận xử lý” để tự nhận ticket. Lịch sử thao tác được ghi lại theo tài khoản Staff.</p>
+        <div class="ticket-list" id="staffTicketRows"></div>
+      </section>
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">03 / PAYMENT REVIEW</span><h2>Đơn chuyển khoản chờ đối soát</h2></div>
+          <span class="panel-note">Chỉ hiển thị đơn renter đã báo chuyển khoản; xác nhận sau khi tiền vào tài khoản.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Người thuê</th><th>Cấu hình / node</th><th>Số tiền / mã chuyển khoản</th><th>Thao tác</th></tr></thead>
+            <tbody id="staffOrderRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">04 / RENTAL MONITOR</span><h2>Phiên thuê đang hiệu lực</h2></div>
+          <span class="panel-note">Theo dõi thời hạn trong ứng dụng; không kết nối hoặc reset VM thật.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Người thuê</th><th>Cấu hình / node</th><th>Thời gian còn lại</th><th>Trạng thái</th></tr></thead>
+            <tbody id="staffRentalRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261126-home-nav"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>

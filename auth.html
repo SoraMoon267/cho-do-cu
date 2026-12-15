@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập / Đăng ký — PlayCloud</title>
+  <link rel="stylesheet" href="css/style.css?v=20261201-mobile-polish2" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container">
+      <section class="auth-card" id="authRoot">
+        <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
+          <a href="auth.html?mode=login" id="loginTab" role="tab">Đăng nhập</a>
+          <a href="auth.html?mode=register" id="registerTab" role="tab">Đăng ký</a>
+        </div>
+        <p class="auth-demo-note">Đăng ký tài khoản người thuê và đăng nhập ngay, không cần chờ duyệt.</p>
+        <p class="auth-error" id="authError" role="alert" hidden></p>
+
+        <form id="loginForm" class="is-active" novalidate>
+          <h1>Chào mừng trở lại</h1>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Mật khẩu</label>
+            <div class="password-input-wrap">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" minlength="8" required />
+              <button type="button" class="toggle-password-btn" data-target="loginPassword" aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">
+                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary auth-submit">Đăng nhập</button>
+        </form>
+
+        <form id="registerForm" hidden novalidate>
+          <h1>Tạo tài khoản</h1>
+          <div class="field">
+            <label for="registerName">Tên hiển thị</label>
+            <input id="registerName" name="name" type="text" autocomplete="name" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="registerEmail">Email</label>
+            <input id="registerEmail" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="registerPassword">Mật khẩu (ít nhất 8 ký tự)</label>
+            <div class="password-input-wrap">
+              <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              <button type="button" class="toggle-password-btn" data-target="registerPassword" aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">
+                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Nhập lại mật khẩu</label>
+            <div class="password-input-wrap">
+              <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+              <button type="button" class="toggle-password-btn" data-target="confirmPassword" aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">
+                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary auth-submit">Đăng ký</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261126-home-nav"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/auth-page.js?v=20261124-authfix2"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — PlayCloud</title>
+  <meta name="description" content="Console Admin quản lý tài khoản, đối soát thanh toán và theo dõi đơn thuê PlayCloud." />
+  <link rel="stylesheet" href="css/style.css?v=20261208-admin-remote-command" />
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page">
+    <div class="container admin-dashboard" id="adminRoot">
+      <section class="dashboard-welcome">
+        <div>
+          <span class="eyebrow">SYSTEM OPERATOR</span>
+          <h1>Admin Console <span>PlayCloud</span></h1>
+          <p>Hạ tầng, người dùng, hỗ trợ và phân tích vận hành.</p>
+        </div>
+        <span class="demo-pill">Tài khoản / thanh toán · MySQL API</span>
+        <a class="btn-outline" href="#revenuePanel" data-admin-view="payments">Doanh thu</a>
+      </section>
+
+      <aside class="admin-security-warning">
+        <strong>Tài khoản và đơn thuê được xác thực/lưu ở máy chủ; chuyển khoản được Admin đối soát thủ công.</strong>
+        <span>Admin đăng nhập bằng ADMIN_EMAIL và ADMIN_PASSWORD trong cấu hình máy chủ. Chỉ duyệt đơn sau khi xác nhận tiền đã vào ngân hàng. Hệ thống chưa kết nối máy ảo hoặc stream game; inventory/telemetry vẫn là dữ liệu vận hành minh hoạ.</span>
+      </aside>
+
+      <section class="admin-metrics" id="adminMetrics"></section>
+
+      <section class="dashboard-panel admin-remote-sessions" id="remoteSessionsPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">REMOTE ACCESS</span><h2>Mã kết nối PC</h2></div>
+          <div class="remote-admin-controls"><span class="panel-note" id="remoteSessionsUpdated" aria-live="polite">Đang chờ cập nhật…</span><button class="btn-outline" type="button" id="refreshRemoteSessions">Làm mới</button></div>
+        </div>
+        <p class="panel-note">Mã mới sẽ tự xuất hiện khi Admin đang mở trang này. Trên PC đích, mở PowerShell tại thư mục gốc dự án, sao chép lệnh bên dưới rồi chạy để ghép nối.</p>
+        <div class="remote-admin-session-list" id="remoteAdminSessions" aria-live="polite">
+          <div class="table-empty">Đang tải mã kết nối…</div>
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="staffManagementPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">02 / STAFF MANAGEMENT</span><h2>Quản lý nhân viên</h2></div>
+          <span class="panel-note">Chỉ Admin có thể tạo, vô hiệu hóa hoặc khôi phục tài khoản Staff.</span>
+        </div>
+        <form class="staff-create-form" id="staffCreateForm">
+          <div class="field">
+            <label for="staffName">Tên nhân viên</label>
+            <input id="staffName" name="name" minlength="2" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="staffEmail">Email</label>
+            <input id="staffEmail" name="email" type="email" required />
+          </div>
+          <div class="field">
+            <label for="staffPassword">Mật khẩu ban đầu (ít nhất 12 ký tự)</label>
+            <input id="staffPassword" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required />
+          </div>
+          <button class="btn-primary" type="submit">Tạo tài khoản Staff</button>
+        </form>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Nhân viên</th><th>Ticket đã nhận / xử lý</th><th>Hoạt động gần nhất</th><th>Trạng thái / thao tác</th></tr></thead>
+            <tbody id="staffManagementRows"></tbody>
+          </table>
+        </div>
+        <div class="ticket-list" id="staffActivity"></div>
+      </section>
+
+      <section class="dashboard-panel" id="renterManagementPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">03 / RENTER MANAGEMENT</span><h2>Quản lý tài khoản renter</h2></div>
+          <span class="panel-note">Admin có thể vô hiệu hóa tài khoản vi phạm và thu hồi session.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Người thuê</th><th>Ngày đăng ký</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody id="managedAccountRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="paymentReviewPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">04 / PAYMENT REVIEW</span><h2>Chuyển khoản cần đối soát</h2></div>
+          <span class="panel-note">Chỉ hiển thị đơn renter đã báo chuyển khoản; xác nhận sau khi tiền vào tài khoản.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table payment-history-table">
+            <thead><tr><th>Người thuê</th><th>Cấu hình / node</th><th>Số tiền / mã chuyển khoản</th><th>Thao tác</th></tr></thead>
+            <tbody id="paymentOrderRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="paymentHistoryPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">05 / PAYMENT HISTORY</span><h2>Lịch sử thanh toán</h2></div>
+          <span class="panel-note">Dữ liệu đơn được lưu trong MySQL/MariaDB.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Người thuê</th><th>Cấu hình / gói thuê</th><th>Số tiền / mã chuyển khoản</th><th>Thời gian báo chuyển</th><th>Trạng thái đối soát</th></tr></thead>
+            <tbody id="orderHistoryRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="activeRentalPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">06 / RENTAL STATUS</span><h2>Máy đang được thuê</h2></div>
+          <span class="panel-note">Sắp khóa khi còn 10 phút (theo giờ) hoặc 24 giờ (gói tháng).</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead><tr><th>Người thuê</th><th>Cấu hình / node</th><th>Thời gian kết thúc</th><th>Trạng thái phiên</th></tr></thead>
+            <tbody id="activeRentalRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="configManagementPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">07 / CONFIGURATION & PRICING</span><h2>Quản lý Cấu hình Máy & Bảng giá</h2></div>
+          <button class="btn-primary" type="button" id="toggleAddConfigForm">＋ Thêm cấu hình mới</button>
+        </div>
+        <p class="panel-note">Dữ liệu được lưu trực tiếp trong MySQL (<code>pc_configurations</code>). Bất kỳ thay đổi giá hoặc trạng thái bảo trì nào sẽ có hiệu lực tức thì trên toàn website.</p>
+
+        <form class="staff-create-form" id="configCreateForm" style="display:none; margin-bottom: 20px;">
+          <div class="field">
+            <label for="cfgTitle">Tên cấu hình <span class="req">*</span></label>
+            <input id="cfgTitle" name="title" placeholder="VD: Cloud Pro · RTX 5080" required />
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="cfgGpu">Card đồ họa (GPU) <span class="req">*</span></label>
+              <input id="cfgGpu" name="gpu" placeholder="VD: NVIDIA GeForce RTX 5080" required />
+            </div>
+            <div class="field">
+              <label for="cfgCpu">Bộ xử lý (CPU) <span class="req">*</span></label>
+              <input id="cfgCpu" name="cpu" placeholder="VD: Intel Core i9-14900K" required />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="cfgRam">Bộ nhớ (RAM) <span class="req">*</span></label>
+              <input id="cfgRam" name="ram" placeholder="VD: 32 GB DDR5" required />
+            </div>
+            <div class="field">
+              <label for="cfgStorage">Ổ cứng (SSD) <span class="req">*</span></label>
+              <input id="cfgStorage" name="storage" placeholder="VD: 1 TB NVMe SSD" required />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="cfgHourlyPrice">Giá thuê mỗi giờ (đ) <span class="req">*</span></label>
+              <input id="cfgHourlyPrice" name="hourlyPrice" type="number" min="1000" step="1000" placeholder="VD: 15000" required />
+            </div>
+            <div class="field">
+              <label for="cfgCategory">Phân khúc <span class="req">*</span></label>
+              <select id="cfgCategory" name="category">
+                <option value="phothong">Cloud Starter</option>
+                <option value="caocap" selected>Cloud Pro</option>
+                <option value="sieucap">Cloud Ultra</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="cfgBadge">Huy hiệu nổi bật</label>
+              <input id="cfgBadge" name="badge" placeholder="VD: Hot nhất, Siêu tiết kiệm..." />
+            </div>
+            <div class="field">
+              <label for="cfgStatus">Trạng thái khởi tạo</label>
+              <select id="cfgStatus" name="status">
+                <option value="ready" selected>Sẵn sàng</option>
+                <option value="maintenance">Đang bảo trì</option>
+                <option value="soon">Sắp mở</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit">Lưu cấu hình vào hệ thống</button>
+        </form>
+
+        <div class="table-scroll">
+          <table class="history-table admin-table">
+            <thead>
+              <tr>
+                <th>Cấu hình</th>
+                <th>Phần cứng (GPU · CPU · RAM · SSD)</th>
+                <th>Giá giờ / Giá ngày</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="configManagementRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="dashboard-columns admin-top-grid">
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">01 / FLEET</span><h2>Node & máy trạm</h2></div>
+            <button class="btn-primary" type="button" id="addNodeButton">＋ Thêm node</button>
+          </div>
+          <p class="panel-note">Prototype cục bộ, không điều khiển máy chủ cloud thật.</p>
+          <div class="table-scroll">
+            <table class="history-table admin-table">
+              <thead><tr><th>Node / máy</th><th>Thông số</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody id="nodeRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">02 / GAME CATALOG</span><h2>Game cài sẵn</h2></div>
+          </div>
+          <p class="panel-note">Danh sách game demo áp dụng cho các node được quản lý trong console này.</p>
+          <form class="inline-form" id="adminGameForm">
+            <label class="sr-only" for="adminGameInput">Tên game mới</label>
+            <input id="adminGameInput" maxlength="80" placeholder="Thêm game vào catalog..." required />
+            <button class="btn-outline" type="submit">Thêm game</button>
+          </form>
+          <ul class="admin-game-list" id="adminGameList"></ul>
+        </section>
+      </div>
+
+      <section class="dashboard-panel" id="telemetryPanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">03 / RESOURCE MONITOR</span><h2>AI giám sát & bất thường</h2></div>
+          <button class="btn-primary" type="button" id="runAnomalyScan">⌁ Chạy quét demo</button>
+        </div>
+        <p class="panel-note">Heuristic trên telemetry giả lập: CPU/GPU cao bất thường, CPU cao + GPU thấp (nghi vấn đào coin), egress cao (nghi vấn DDoS) và process indicator. Không giám sát tiến trình hoặc lưu lượng thật.</p>
+        <div class="telemetry-grid" id="telemetryGrid"></div>
+        <div class="alert-list" id="anomalyAlerts" aria-live="polite"></div>
+      </section>
+
+      <div class="dashboard-columns" id="supportPanel">
+        <section class="dashboard-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">07 / SUPPORT</span><h2>Ticket hỗ trợ thật</h2></div>
+          </div>
+          <p class="panel-note">Ticket từ renter lưu ở MySQL/MariaDB; xem nhân viên nhận xử lý và cập nhật trạng thái.</p>
+          <div class="ticket-list" id="ticketRows"></div>
+        </section>
+        <div></div>
+      </div>
+
+      <section class="dashboard-panel" id="revenuePanel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">06 / REVENUE</span><h2>Doanh thu</h2></div>
+          <span class="panel-note">Số liệu minh hoạ từ dữ liệu cục bộ, không phải doanh thu/utilization thực.</span>
+        </div>
+        <div class="panel-heading">
+          <div><h3>Doanh thu đã xác nhận</h3><p class="panel-note">Xuất các đơn đã được Admin/Staff xác nhận. Ngày ghi nhận là ngày duyệt thanh toán.</p></div>
+          <form action="/api/admin/revenue.csv" method="get" class="inline-form">
+            <label>Từ ngày <input type="date" name="from" /></label>
+            <label>Đến ngày <input type="date" name="to" /></label>
+            <button class="btn-primary" type="submit">Tải Excel (CSV)</button>
+          </form>
+        </div>
+        <p class="panel-note">Biểu đồ doanh thu lấy từ các đơn đã được xác nhận. Di chuột vào mỗi cột để xem ngày và số tiền chính xác; cột bên phải vẫn là dữ liệu utilization minh họa.</p>
+        <div class="analytics-grid">
+          <div>
+            <h3>Doanh thu 7 ngày</h3>
+            <div class="bar-chart" id="revenueChart" aria-label="Biểu đồ doanh thu 7 ngày"></div>
+            <div class="revenue-day-details" id="revenueDayDetails" aria-live="polite"><p class="panel-note">Chọn một cột để xem các đơn đã ghi nhận trong ngày.</p></div>
+          </div>
+          <div>
+            <h3>Tỷ lệ lấp đầy máy</h3>
+            <div class="utilization-chart" id="utilizationChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <p class="dashboard-disclaimer">Tài khoản, duyệt truy cập, đơn thuê và xác nhận chuyển khoản dùng MySQL/MariaDB ở máy chủ này. Chưa tích hợp sao kê ngân hàng tự động, provisioning VM hoặc streaming game.</p>
+    </div>
+  </main>
+
+  <div id="nodeEditorModal" class="admin-modal" hidden>
+    <div class="admin-modal-backdrop" data-close-modal></div>
+    <section class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="nodeEditorTitle">
+      <div class="panel-heading">
+        <h2 id="nodeEditorTitle">Thêm node demo</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <form id="nodeEditorForm">
+        <input type="hidden" name="id" />
+        <div class="field"><label for="nodeName">Tên node</label><input id="nodeName" name="name" maxlength="80" required /></div>
+        <div class="row2">
+          <div class="field"><label for="nodeRegion">Khu vực</label><input id="nodeRegion" name="region" maxlength="60" required /></div>
+          <div class="field"><label for="nodeStatus">Trạng thái</label><select id="nodeStatus" name="status"><option>Available</option><option>In Use</option><option>Maintenance</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="nodeCpu">CPU</label><input id="nodeCpu" name="cpu" maxlength="80" required /></div>
+          <div class="field"><label for="nodeGpu">GPU</label><input id="nodeGpu" name="gpu" maxlength="80" required /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="nodeRam">RAM</label><input id="nodeRam" name="ram" maxlength="40" required /></div>
+          <div class="field"><label for="nodeStorage">SSD</label><input id="nodeStorage" name="storage" maxlength="40" required /></div>
+        </div>
+        <div class="field"><label for="nodeGames">Game cài sẵn</label><input id="nodeGames" name="games" maxlength="300" placeholder="Valorant, CS2" /></div>
+        <div class="form-actions"><button class="btn-primary" type="submit">Lưu node demo</button><button class="btn-outline" type="button" data-close-modal>Huỷ</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js?v=20261201-admin-remote"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/admin.js?v=20261208-admin-remote-command"></script>
+</body>
+</html>
