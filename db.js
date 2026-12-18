@@ -1,8 +1,11 @@
 const crypto = require("crypto");
 const mysql = require("mysql2/promise");
 
+const dbHost = process.env.DB_HOST || "127.0.0.1";
+const isLocalDb = dbHost === "127.0.0.1" || dbHost === "localhost";
+
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || "127.0.0.1",
+  host: dbHost,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
@@ -10,7 +13,9 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   charset: "utf8mb4",
+  ...(isLocalDb ? {} : { ssl: { rejectUnauthorized: false } }),
 });
+
 
 async function waitForDatabase() {
   const attempts = 10;
@@ -146,7 +151,10 @@ async function initializeDatabase() {
     WHERE table_schema = DATABASE() AND table_name = 'payment_orders'
       AND column_name IN ('refund_amount', 'refund_status')
   `);
-  const existingRefundColumns = new Set(refundColumns.map((column) => column.column_name));
+ const existingRefundColumns = new Set(
+  refundColumns.map((column) => column.column_name || column.COLUMN_NAME),
+);
+
   if (!existingRefundColumns.has('refund_amount')) {
     await pool.query("ALTER TABLE payment_orders ADD COLUMN refund_amount BIGINT NOT NULL DEFAULT 0 AFTER ends_at");
   }
